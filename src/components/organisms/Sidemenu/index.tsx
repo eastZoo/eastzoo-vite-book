@@ -1,17 +1,14 @@
 import * as S from "./Sidemenu.style";
-// import { menuList } from "../../../data/menu";
 import { useAtomValue } from "jotai";
 import { menuState } from "@/store/menu";
-import type { MenuItem, MenuType } from "@/types/menu";
+import type { MenuItem } from "@/types/menu";
 import type { Permission } from "@/types/permission";
 import { SidemenuTop } from "../../atoms/SidemenuTop";
 import SidemenuList from "../SidemenuList";
-import { menuListDummy } from "@/lib/data/menuListDummy";
-import { permissionDummy } from "@/lib/data/permissionDummy";
 
 interface SidemenuProps {
   asideToggle?: any;
-  permissions: Permission[];
+  permissions?: Permission[];
   onContextMenu: (event: React.MouseEvent, target: any) => void;
 }
 
@@ -22,13 +19,22 @@ export const Sidemenu = ({
 }: SidemenuProps) => {
   const menuList = useAtomValue(menuState);
 
+  /**
+   * 권한 기반 메뉴 필터링
+   * permissions가 없으면 모든 메뉴 표시
+   */
   const filterMenuByPermission = (
-    menuList: any[],
-    permissions: Permission[]
+    menus: MenuItem[],
+    perms?: Permission[]
   ): MenuItem[] => {
+    // 권한 목록이 없으면 필터링 없이 모든 메뉴 반환
+    if (!perms || perms.length === 0) {
+      return menus;
+    }
+
     const hasPermission = (title: string) => {
-      const permission = permissions.find((p) => p.pmsMenuName === title);
-      return permission ? permission.pmsMenuActive === 1 : 0;
+      const permission = perms.find((p) => p.pmsMenuName === title);
+      return permission ? permission.pmsMenuActive === 1 : false;
     };
 
     const filterSubmenu = (submenu: MenuItem[]): MenuItem[] => {
@@ -40,14 +46,17 @@ export const Sidemenu = ({
         .filter((item) => hasPermission(item.title));
     };
 
-    return filterSubmenu(menuList);
+    return filterSubmenu(menus);
   };
+
+  // API에서 가져온 menuList 사용 (atom 값)
+  const filteredMenuList = filterMenuByPermission(menuList, permissions);
 
   return (
     <S.SidemenuSection>
       <SidemenuTop asideToggle={asideToggle} />
       <SidemenuList
-        menuList={filterMenuByPermission(menuListDummy, permissionDummy as any)}
+        menuList={filteredMenuList}
         onContextMenu={onContextMenu}
       />
     </S.SidemenuSection>

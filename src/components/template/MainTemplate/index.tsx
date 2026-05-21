@@ -7,9 +7,8 @@ import { permissionsState } from "@/store/permission";
 import { Header } from "@/components/organisms/Header";
 import { Sidemenu } from "@/components/organisms/Sidemenu";
 import TabList from "@/components/containers/Tabs/TabList";
-import { openTabsState, useSelectedMenu, flattenMenuTree } from "@/store/menu";
+import { menuState, openTabsState, useSelectedMenu, flattenMenuTree } from "@/store/menu";
 
-import { menuListDummy } from "@/lib/data/menuListDummy";
 import HomePage from "@/pages/Home";
 
 interface MainTemplateProps {
@@ -28,6 +27,7 @@ export const MainTemplate = ({
   const [innerWidth, setInnerWidth] = useState(window.innerWidth);
   const permissions = useAtomValue(permissionsState);
   const openTabs = useAtomValue(openTabsState);
+  const menuList = useAtomValue(menuState);
   const hasActiveTabs = openTabs && openTabs.length > 0;
   const [homeTabInitialized, setHomeTabInitialized] = useState(false);
 
@@ -52,8 +52,8 @@ export const MainTemplate = ({
   }, [innerWidth]);
 
   useEffect(() => {
-    if (!hasActiveTabs && !homeTabInitialized) {
-      const flatMenuList = flattenMenuTree(menuListDummy);
+    if (!hasActiveTabs && !homeTabInitialized && menuList.length > 0) {
+      const flatMenuList = flattenMenuTree(menuList);
       const matchedMenu = flatMenuList.find(
         (menu) => menu.path === location.pathname
       );
@@ -62,7 +62,7 @@ export const MainTemplate = ({
       }
       setHomeTabInitialized(true);
     }
-  }, [hasActiveTabs, homeTabInitialized, setMenu]);
+  }, [hasActiveTabs, homeTabInitialized, menuList, setMenu, location.pathname]);
 
   const handleAsideOpen = () => {
     setAsideOpen(!asideOpen);
