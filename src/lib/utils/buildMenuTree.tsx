@@ -31,7 +31,6 @@ export function buildMenuTree(flatList: MenuType[]) {
       icon: item.icon ? iconMap[item.icon as keyof typeof iconMap] : undefined,
       depth: item.depth,
       path: item.path,
-      allowNavigation: item.allowNavigation,
       submenu: [],
     };
     map.set(item.oid, menuItem);

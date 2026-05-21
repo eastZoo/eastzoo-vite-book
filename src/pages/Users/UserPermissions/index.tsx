@@ -1,9 +1,9 @@
 /**
- * 1.샘플 메뉴
+ * 권한 관리
  *
  * routes.config.ts 에 의해 sync:pages 로 생성되었을 수 있습니다.
  */
-export default function SamplePage1Page() {
+export default function UserPermissionsPage() {
 /** ============================= state 영역 ============================= */
 
 /** ============================= API 영역 ============================= */
@@ -16,10 +16,10 @@ export default function SamplePage1Page() {
 
   return (
     <>
-      <title>1.샘플 메뉴</title>
+      <title>권한 관리</title>
       <div style={{ padding: "24px" }}>
-        <h1>1.샘플 메뉴</h1>
-        <p>SamplePage1Page — 내용을 작성하세요.</p>
+        <h1>권한 관리</h1>
+        <p>UserPermissionsPage — 내용을 작성하세요.</p>
       </div>
     </>
   );

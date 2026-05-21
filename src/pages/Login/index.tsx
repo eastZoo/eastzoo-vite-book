@@ -8,11 +8,11 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 const SEED_ACCOUNTS = [
   { email: "inadmin", role: "ADMIN" },
-  { email: "admin", role: "MANAGER" },
-  { email: "intest", role: "DEVELOPER" },
+  { email: "inmanager", role: "MANAGER" },
+  { email: "indeveloper", role: "DEVELOPER" },
 ] as const;
 
-const SEED_PASSWORD = "1";
+const SEED_PASSWORD = "qwer1234";
 
 /**
  * 로그인 페이지

@@ -16,7 +16,7 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { request } from "@/lib/axios";
 import { queryClient } from "@/lib/queryClient";
-import { GET_AUTH_ME } from "@/lib/querykeys";
+import { GET_AUTH_ME, GET_AUTH_MENUS } from "@/lib/querykeys";
 import { getQueryConfig } from "@/lib/constants/queryConfig";
 import { useToast } from "@/components/containers/Toast";
 import { createApiMutationFeedbackHandlers } from "@/lib/utils/apiMutationFeedback";
@@ -28,7 +28,12 @@ import {
 } from "@/lib/functions/authFunctions";
 import type { ApiResponse } from "@/types/api";
 import { isApiSuccess } from "@/types/api";
-import type { LoginRequest, LoginData, MeData } from "@/types/domain.types";
+import type {
+  LoginRequest,
+  LoginData,
+  MeData,
+  MenusData,
+} from "@/types/domain.types";
 
 // ─────────────────────────────────────────────
 // GET /api/auth/me
@@ -143,5 +148,28 @@ export function useLogoutAll() {
     onSettled: () => {
       logout();
     },
+  });
+}
+
+// ─────────────────────────────────────────────
+// GET /api/auth/menus
+// ─────────────────────────────────────────────
+
+/**
+ * 로그인 사용자의 권한에 따른 메뉴 목록을 조회합니다.
+ * 사이드메뉴 구성에 사용됩니다.
+ */
+export function useGetMenus() {
+  return useQuery({
+    queryKey: [GET_AUTH_MENUS],
+    queryFn: async () => {
+      const res = await request<ApiResponse<MenusData>>({
+        method: "GET",
+        url: "/api/auth/menus",
+      });
+      if (isApiSuccess(res)) return res.data;
+      return { menus: [], permissions: [] };
+    },
+    ...getQueryConfig("default"),
   });
 }

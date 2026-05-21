@@ -1,9 +1,9 @@
 /**
- * 1-2.샘플페이지
+ * 사용자 목록
  *
  * routes.config.ts 에 의해 sync:pages 로 생성되었을 수 있습니다.
  */
-export default function SamplePage1Sub2Page() {
+export default function UserListPage() {
 /** ============================= state 영역 ============================= */
 
 /** ============================= API 영역 ============================= */
@@ -16,10 +16,10 @@ export default function SamplePage1Sub2Page() {
 
   return (
     <>
-      <title>1-2.샘플페이지</title>
+      <title>사용자 목록</title>
       <div style={{ padding: "24px" }}>
-        <h1>1-2.샘플페이지</h1>
-        <p>SamplePage1Sub2Page — 내용을 작성하세요.</p>
+        <h1>사용자 목록</h1>
+        <p>UserListPage — 내용을 작성하세요.</p>
       </div>
     </>
   );

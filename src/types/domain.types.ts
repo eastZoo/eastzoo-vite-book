@@ -52,3 +52,36 @@ export interface MeData {
   roleDescription?: string;
   isActive?: boolean;
 }
+
+// ────────────────────────────────────────────────────────────
+// Menu
+// ────────────────────────────────────────────────────────────
+
+/** GET /api/auth/menus 응답의 메뉴 아이템 */
+export interface MenuItemData {
+  oid: string;
+  title: string;
+  icon?: string;
+  depth: number;
+  parentId: string;
+  path?: string;
+  sortRef?: number;
+}
+
+/** GET /api/auth/menus 응답의 권한 아이템 */
+export interface PermissionData {
+  pmsId: string;
+  pmsGroup: string;
+  pmsMenuName: string;
+  pmsMenuActive: number;
+  pmsMenuInsert: number;
+  pmsMenuUpdate: number;
+  pmsMenuDelete: number;
+  pmsMenuRead: number;
+}
+
+/** GET /api/auth/menus 응답 data */
+export interface MenusData {
+  menus: MenuItemData[];
+  permissions: PermissionData[];
+}

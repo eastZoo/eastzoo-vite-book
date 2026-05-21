@@ -68,6 +68,16 @@ export const ROUTE_CONFIGS: RouteConfig[] = [
   },
 
   // ── 앱 (인증 필요) ──────────────────────────────────────────
+
+  // 대시보드 (seed: menu_cd='001', url='/dashboard')
+  {
+    path: "/dashboard",
+    name: "Dashboard",
+    title: "대시보드",
+    protected: true,
+  },
+
+  // 홈 → 대시보드로 리다이렉트 용도
   {
     path: "/",
     name: "Home",
@@ -75,30 +85,37 @@ export const ROUTE_CONFIGS: RouteConfig[] = [
     protected: true,
   },
 
-  // { path: "/users", name: "Users", title: "사용자 목록", protected: true },
-  // {
-  //   path: "/users/:id",
-  //   name: "UserDetail",
-  //   title: "사용자 상세",
-  //   protected: true,
-  // },
+  // ── 사용자 관리 (seed: menu_cd='002', 부모 메뉴) ──────────────
 
+  // 사용자 목록 (seed: menu_cd='002001', url='/users/list')
   {
-    path: "/sample",
-    name: "SamplePage1",
-    title: "1.샘플 메뉴",
+    path: "/users/list",
+    page: "Users/UserList",
+    title: "사용자 목록",
     protected: true,
   },
+
+  // 권한 관리 (seed: menu_cd='002002', url='/users/permissions')
   {
-    path: "/sample/1-1",
-    page: "SamplePage1/SamplePage1Sub1",
-    title: "1-1.샘플페이지",
+    path: "/users/permissions",
+    page: "Users/UserPermissions",
+    title: "권한 관리",
     protected: true,
   },
+
+  // 사용자 상세 (선택적)
   {
-    path: "/sample/1-2",
-    page: "SamplePage1/SamplePage1Sub2",
-    title: "1-2.샘플페이지",
+    path: "/users/:id",
+    page: "Users/UserDetail",
+    title: "사용자 상세",
+    protected: true,
+  },
+
+  // ── 시스템 설정 (seed: menu_cd='003', url='/settings') ────────
+  {
+    path: "/settings",
+    name: "Settings",
+    title: "시스템 설정",
     protected: true,
   },
 
