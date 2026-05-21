@@ -2,6 +2,8 @@ export const QUERY_KEY = "QUERY_KEY";
 
 /** Auth */
 export const GET_AUTH_ME = "GET_AUTH_ME";
+/** Auth Menus */
+export const GET_AUTH_MENUS = "GET_AUTH_MENUS";
 
 /** Test API (/api/app/test/*) */
 export const GET_TEST_PING = "GET_TEST_PING";

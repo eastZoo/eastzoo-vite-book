@@ -31,14 +31,20 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { request } from "@/lib/axios";
 import { queryClient } from "@/lib/queryClient";
-import { GET_AUTH_ME } from "@/lib/querykeys";
+import { GET_AUTH_ME, GET_AUTH_MENUS } from "@/lib/querykeys";
 import { getQueryConfig } from "@/lib/constants/queryConfig";
 import { useToast } from "@/components/containers/Toast";
 import { createApiMutationFeedbackHandlers } from "@/lib/utils/apiMutationFeedback";
 import { logout, writeAccessToken } from "@/lib/functions/authFunctions";
 import type { ApiResponse } from "@/types/api";
 import { isApiSuccess } from "@/types/api";
-import type { LoginRequest, LoginData, MeData } from "@/types/domain.types";
+import type {
+  LoginRequest,
+  LoginData,
+  MeData,
+  MenusData,
+} from "@/types/domain.types";
+import type { MenuType } from "@/types/menu";
 
 // ─────────────────────────────────────────────
 // GET /api/auth/me
@@ -81,7 +87,7 @@ export function useLogin() {
     mutationFn: (body: LoginRequest) =>
       request<ApiResponse<LoginData>>(
         { method: "POST", url: "/api/auth/login", data: body },
-        false, // isShowError: false — 에러는 아래 onError에서 토스트 처리
+        false // isShowError: false — 에러는 아래 onError에서 토스트 처리
       ),
 
     ...createApiMutationFeedbackHandlers<LoginData>({
@@ -117,7 +123,7 @@ export function useLogout() {
     mutationFn: () =>
       request<ApiResponse<null>>(
         { method: "POST", url: "/api/auth/logout" },
-        false,
+        false
       ),
 
     ...createApiMutationFeedbackHandlers<null>({
@@ -155,7 +161,7 @@ export function useLogoutAll() {
     mutationFn: () =>
       request<ApiResponse<null>>(
         { method: "POST", url: "/api/auth/logout-all" },
-        false,
+        false
       ),
 
     ...createApiMutationFeedbackHandlers<null>({
@@ -166,5 +172,28 @@ export function useLogoutAll() {
     onSettled: () => {
       logout();
     },
+  });
+}
+
+// ─────────────────────────────────────────────
+// GET /api/auth/menus
+// ─────────────────────────────────────────────
+
+/**
+ * 로그인 사용자의 권한에 따른 메뉴 목록을 조회합니다.
+ * 사이드메뉴 구성에 사용됩니다.
+ */
+export function useGetMenus() {
+  return useQuery({
+    queryKey: [GET_AUTH_MENUS],
+    queryFn: async () => {
+      const res = await request<ApiResponse<MenusData>>({
+        method: "GET",
+        url: "/api/auth/menus",
+      });
+      if (isApiSuccess(res)) return res.data;
+      return { menus: [], permissions: [] };
+    },
+    ...getQueryConfig("default"),
   });
 }

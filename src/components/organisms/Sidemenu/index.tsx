@@ -1,10 +1,14 @@
 import * as S from "./Sidemenu.style";
-import { useAtomValue } from "jotai";
-import { menuState } from "@/store/menu";
-import type { MenuItem } from "@/types/menu";
+import { useSetAtom } from "jotai";
+import { menuState, MenuSet } from "@/store/menu";
+import type { MenuItem, MenuType } from "@/types/menu";
 import type { Permission } from "@/types/permission";
 import { SidemenuTop } from "../../atoms/SidemenuTop";
 import SidemenuList from "../SidemenuList";
+import { useGetMenus } from "@/lib/hooks/useAuth";
+import type { PermissionData } from "@/types/domain.types";
+import { useEffect, useMemo } from "react";
+import { buildMenuTree } from "@/lib/utils/buildMenuTree";
 
 interface SidemenuProps {
   asideToggle?: any;
@@ -17,23 +21,16 @@ export const Sidemenu = ({
   permissions,
   onContextMenu,
 }: SidemenuProps) => {
-  const menuList = useAtomValue(menuState);
+  // API에서 메뉴 및 권한 데이터 조회
+  const { data: menuData, isLoading } = useGetMenus();
+  const setMenuState = useSetAtom(menuState);
 
-  /**
-   * 권한 기반 메뉴 필터링
-   * permissions가 없으면 모든 메뉴 표시
-   */
   const filterMenuByPermission = (
-    menus: MenuItem[],
-    perms?: Permission[]
+    menuList: MenuItem[],
+    permissions: PermissionData[]
   ): MenuItem[] => {
-    // 권한 목록이 없으면 필터링 없이 모든 메뉴 반환
-    if (!perms || perms.length === 0) {
-      return menus;
-    }
-
     const hasPermission = (title: string) => {
-      const permission = perms.find((p) => p.pmsMenuName === title);
+      const permission = permissions.find((p) => p.pmsMenuName === title);
       return permission ? permission.pmsMenuActive === 1 : false;
     };
 
@@ -46,19 +43,31 @@ export const Sidemenu = ({
         .filter((item) => hasPermission(item.title));
     };
 
-    return filterSubmenu(menus);
+    return filterSubmenu(menuList);
   };
 
-  // API에서 가져온 menuList 사용 (atom 값)
-  const filteredMenuList = filterMenuByPermission(menuList, permissions);
+  const menuTree = useMemo(() => {
+    if (!menuData?.menus || menuData.menus.length === 0) {
+      return [];
+    }
+    const tree = buildMenuTree([...menuData.menus]);
+    return filterMenuByPermission(tree, menuData.permissions);
+  }, [menuData]);
+
+  // 메뉴 데이터를 전역 상태에 저장 (탭 생성 시 사용)
+  useEffect(() => {
+    if (menuData?.menus && menuData.menus.length > 0) {
+      // 전역 변수 M에 원본 메뉴 데이터 저장
+      MenuSet(menuData.menus);
+      // atom에 트리 구조 저장
+      setMenuState(menuTree as any);
+    }
+  }, [menuData, menuTree, setMenuState]);
 
   return (
     <S.SidemenuSection>
       <SidemenuTop asideToggle={asideToggle} />
-      <SidemenuList
-        menuList={filteredMenuList}
-        onContextMenu={onContextMenu}
-      />
+      <SidemenuList menuList={menuTree} onContextMenu={onContextMenu} />
     </S.SidemenuSection>
   );
 };

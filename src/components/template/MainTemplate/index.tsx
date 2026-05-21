@@ -78,7 +78,7 @@ export const MainTemplate = ({
       <Sidemenu
         asideToggle={handleAsideOpen}
         onContextMenu={handleContextMenu}
-        permissions={permissions ?? []}
+     
       />
       <S.ContentSection>
         <TabList />

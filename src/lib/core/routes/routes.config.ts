@@ -69,46 +69,64 @@ export const ROUTE_CONFIGS: RouteConfig[] = [
 
   // ── 앱 (인증 필요) ──────────────────────────────────────────
 
-    // {
+  // {
   //   path: "/find-account",
   //   page: "auth/Account/FindAccount/FindAccountPage",
   //   title: "계정 찾기",
   //   protected: false,
   // },
 
+  // ── 앱 (인증 필요) ──────────────────────────────────────────
 
+  // 대시보드 (seed: menu_cd='001', url='/dashboard')
+  {
+    path: "/dashboard",
+    name: "Dashboard",
+    title: "대시보드",
+    protected: true,
+  },
+
+  // 홈 → 대시보드로 리다이렉트 용도
   {
     path: "/",
     name: "Home",
     title: "홈",
     protected: true,
   },
+
+  // ── 사용자 관리 (seed: menu_cd='002', 부모 메뉴) ──────────────
+
+  // 사용자 목록 (seed: menu_cd='002001', url='/users/list')
   {
-    path: "/sample-page-2",
-    name: "SamplePage2",
-    title: "샘플 페이지2",
-    protected: true,
-  },
-  {
-    path: "/sample-page-3",
-    name: "SamplePage3",
-    title: "샘플 페이지3",
-    protected: true,
-  },
-  {
-    path : "/sample-page-3-1",
-    page: "SamplePage3/SamplePage3Sub1",
-    title: "샘플 페이지3-1",
-    protected: true,
-  },
-  {
-     path : "/sample-page-3-2",
-    page: "SamplePage3/SamplePage3Sub2",
-    title: "샘플 페이지3-2",
+    path: "/users/list",
+    page: "Users/UserList",
+    title: "사용자 목록",
     protected: true,
   },
 
-  // ── 시스템 ──────────────────────────────────────────────────
+  // 권한 관리 (seed: menu_cd='002002', url='/users/permissions')
+  {
+    path: "/users/permissions",
+    page: "Users/UserPermissions",
+    title: "권한 관리",
+    protected: true,
+  },
+
+  // 사용자 상세 (선택적)
+  {
+    path: "/users/:id",
+    page: "Users/UserDetail",
+    title: "사용자 상세",
+    protected: true,
+  },
+
+  // ── 시스템 설정 (seed: menu_cd='003', url='/settings') ────────
+  {
+    path: "/settings",
+    name: "Settings",
+    title: "시스템 설정",
+    protected: true,
+  },
   {
     path: "/404",
     name: "NotFound",
