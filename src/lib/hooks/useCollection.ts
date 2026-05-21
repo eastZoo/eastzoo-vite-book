@@ -38,7 +38,7 @@ export interface FileListItem {
   name: string;
   type: "file" | "folder";
   modifiedDate: string;
-  visibility: "private" | "team" | "public" | "pending";
+  visibility: "private" | "team" | "team-sub" | "public" | "pending";
   size: string;
   fld_cd: string;
   file_id?: string;
@@ -359,7 +359,7 @@ export function useUpdateFile() {
       fileId: string;
       fileSeq: number;
       fileName?: string;
-      visibility?: "private" | "team" | "public";
+      visibility?: "private" | "team" | "team-sub" | "public";
       fldCd?: string;
     }) => {
       const { data } = await api.patch<ApiSuccessResponse<null>>(

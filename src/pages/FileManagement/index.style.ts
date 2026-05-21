@@ -323,7 +323,7 @@ export const SearchInputWrapper = styled.div`
 
 /** 셀렉트 래퍼 */
 export const SelectWrapper = styled.div`
-  width: 120px;
+  width: 140px;
 
   /* IsSelect 트리거 버튼만 타겟팅 (드롭다운 옵션 버튼은 제외) */
   & button[aria-haspopup="listbox"] {
@@ -386,6 +386,25 @@ export const DragDropArea = styled.div`
   display: flex;
   align-items: stretch;
   min-height: 400px;
+`;
+
+/** 빈 상태 메시지 영역 */
+export const EmptyStateArea = styled.div`
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+`;
+
+/** 빈 상태 메시지 텍스트 */
+export const EmptyStateText = styled.p`
+  font-family: "Pretendard Variable", "Pretendard", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.429;
+  color: #666666;
+  margin: 0;
 `;
 
 /* ========================================

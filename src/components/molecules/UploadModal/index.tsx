@@ -6,6 +6,9 @@ import { Alert } from "../../atoms/Alert";
 /** 공개 설정 타입 - auth_level 코드 값 */
 export type AuthLevelType = "SY02000001" | "SY02000002" | "SY02000003" | "SY02000004";
 
+/** 파일 크기 제한 (1GB = 1024 * 1024 * 1024 bytes) */
+const MAX_FILE_SIZE = 1024 * 1024 * 1024; // 1GB
+
 export interface UploadModalProps {
   /** 모달 표시 여부 */
   isOpen: boolean;
@@ -17,6 +20,12 @@ export interface UploadModalProps {
   type?: "file" | "folder";
   /** 폴더코드 (선택적, 미지정시 기본 폴더에 업로드) */
   fldCd?: string;
+  /**
+   * 기업회원 여부
+   * false(일반회원)이면 '공개(SY02000001)'·'비공개(SY02000004)'만 표시
+   * true(기업회원)이면 4단계 모두 표시
+   */
+  isCorporateUser?: boolean;
 }
 
 /** ============================= Icons ============================= */
@@ -60,18 +69,51 @@ export const UploadModal = ({
   onUpload,
   type = "file",
   fldCd,
+  isCorporateUser = false,
 }: UploadModalProps) => {
   /** ============================= state 영역 ============================= */
   const [files, setFiles] = useState<File[]>([]);
-  const [authLevel, setAuthLevel] = useState<AuthLevelType>("SY02000002"); // 기본값: 해당부서
+  // 기업회원: 기본값 해당부서(SY02000002) / 일반회원: 기본값 비공개(SY02000004)
+  const [authLevel, setAuthLevel] = useState<AuthLevelType>(
+    isCorporateUser ? "SY02000002" : "SY02000004",
+  );
   const [isDragging, setIsDragging] = useState(false);
   const [showPublicAlert, setShowPublicAlert] = useState(false);
+  const [fileSizeError, setFileSizeError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  /** 파일 크기 검증 함수 */
+  const validateFileSize = (fileList: File[]): { valid: boolean; errorMessage: string | null } => {
+    for (const file of fileList) {
+      if (file.size >= MAX_FILE_SIZE) {
+        const sizeInGB = (file.size / (1024 * 1024 * 1024)).toFixed(2);
+        return {
+          valid: false,
+          errorMessage: `파일 "${file.name}"의 크기가 ${sizeInGB}GB입니다. 1GB 미만의 파일만 업로드할 수 있습니다.`,
+        };
+      }
+    }
+    return { valid: true, errorMessage: null };
+  };
 
   /** ============================= 비즈니스 로직 영역 ============================= */
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
-      setFiles(Array.from(e.target.files));
+      const selectedFiles = Array.from(e.target.files);
+      const { valid, errorMessage } = validateFileSize(selectedFiles);
+
+      if (!valid) {
+        setFileSizeError(errorMessage);
+        setFiles([]);
+        // input 초기화
+        if (fileInputRef.current) {
+          fileInputRef.current.value = "";
+        }
+        return;
+      }
+
+      setFileSizeError(null);
+      setFiles(selectedFiles);
     }
   };
 
@@ -89,7 +131,17 @@ export const UploadModal = ({
     e.preventDefault();
     setIsDragging(false);
     if (e.dataTransfer.files) {
-      setFiles(Array.from(e.dataTransfer.files));
+      const droppedFiles = Array.from(e.dataTransfer.files);
+      const { valid, errorMessage } = validateFileSize(droppedFiles);
+
+      if (!valid) {
+        setFileSizeError(errorMessage);
+        setFiles([]);
+        return;
+      }
+
+      setFileSizeError(null);
+      setFiles(droppedFiles);
     }
   };
 
@@ -121,12 +173,13 @@ export const UploadModal = ({
 
   const handleClose = () => {
     setFiles([]);
-    setAuthLevel("SY02000002");
+    setAuthLevel(isCorporateUser ? "SY02000002" : "SY02000004");
+    setFileSizeError(null);
     onClose();
   };
 
-  /** 공개 설정 옵션 - auth_level 코드 매핑 */
-  const authLevelOptions: {
+  /** 공개 설정 옵션 - auth_level 코드 매핑 (전체 4단계) */
+  const allAuthLevelOptions: {
     value: AuthLevelType;
     title: string;
     description: string;
@@ -134,19 +187,19 @@ export const UploadModal = ({
   }[] = [
     {
       value: "SY02000001",
-      title: "전체",
+      title: "공개",
       description: "사내 모든 구성원의 AI 채팅에서 답변 출처로 사용됩니다.",
       badge: "승인 필요",
     },
     {
       value: "SY02000002",
-      title: "해당부서",
-      description: "해당 부서원의 AI 채팅에서 답변 출처로 사용됩니다.",
+      title: "부서공개",
+      description: "소속 부서원의 AI 채팅에서 답변 출처로 사용됩니다.",
     },
     {
       value: "SY02000003",
-      title: "해당부서 및 하위부서",
-      description: "해당 부서 및 하위 부서원의 AI 채팅에서 답변 출처로 사용됩니다.",
+      title: "부서,하위부서 공개",
+      description: "소속 부서 및 하위 부서원의 AI 채팅에서 답변 출처로 사용됩니다.",
     },
     {
       value: "SY02000004",
@@ -154,6 +207,16 @@ export const UploadModal = ({
       description: "내 AI 채팅에서만 답변 출처로 사용됩니다.",
     },
   ];
+
+  /**
+   * 일반회원: '공개(SY02000001)'·'비공개(SY02000004)'만 표시
+   * 기업회원: 4단계 모두 표시
+   */
+  const authLevelOptions = isCorporateUser
+    ? allAuthLevelOptions
+    : allAuthLevelOptions.filter(
+        (opt) => opt.value === "SY02000001" || opt.value === "SY02000004",
+      );
 
   return (
     <>
@@ -180,10 +243,12 @@ export const UploadModal = ({
                 선택하기
               </SelectButton>
             </TextRow>
-            <InfoText>
-              {files.length > 0
-                ? `${files.length}개 PDF 파일 선택됨`
-                : ".pdf 파일만 지원 (여러 파일 선택 가능)"}
+            <InfoText $error={!!fileSizeError}>
+              {fileSizeError
+                ? fileSizeError
+                : files.length > 0
+                  ? `${files.length}개 PDF 파일 선택됨`
+                  : ".pdf 파일만 지원 (여러 파일 선택 가능, 최대 1GB)"}
             </InfoText>
           </DragDropContent>
           <HiddenInput
@@ -236,7 +301,11 @@ export const UploadModal = ({
         <CancelButton type="button" onClick={handleClose}>
           취소
         </CancelButton>
-        <UploadButton type="button" onClick={handleUpload}>
+        <UploadButton
+          type="button"
+          onClick={handleUpload}
+          disabled={files.length === 0 || !!fileSizeError}
+        >
           업로드하기
         </UploadButton>
       </Actions>
@@ -355,13 +424,13 @@ const SelectButton = styled.button`
   }
 `;
 
-const InfoText = styled.span`
+const InfoText = styled.span<{ $error?: boolean }>`
   font-family: "Pretendard Variable", "Pretendard", sans-serif;
   font-size: 12px;
-  font-weight: 400;
+  font-weight: ${({ $error }) => ($error ? 500 : 400)};
   line-height: 1.334;
   letter-spacing: 0.302px;
-  color: rgba(55, 56, 60, 0.61);
+  color: ${({ $error }) => ($error ? "#E53935" : "rgba(55, 56, 60, 0.61)")};
   text-align: center;
 `;
 
@@ -535,7 +604,13 @@ const UploadButton = styled.button`
   cursor: pointer;
   transition: background 0.15s ease;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: #26A88A;
+  }
+
+  &:disabled {
+    background: rgba(112, 115, 124, 0.22);
+    color: rgba(55, 56, 60, 0.61);
+    cursor: not-allowed;
   }
 `;

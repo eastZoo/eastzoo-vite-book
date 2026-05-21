@@ -71,6 +71,8 @@ import {
   ViewToggle,
   ViewButton,
   DragDropArea,
+  EmptyStateArea,
+  EmptyStateText,
   SelectionActionBar,
   ActionBarItem,
   SelectionCount,
@@ -96,43 +98,24 @@ import {
   type FileListItem as ApiFileListItem,
 } from "@/lib/hooks/useCollection";
 import type { AuthLevelType } from "@/components/molecules/UploadModal";
+import { useUserInfo } from "@/lib/hooks/useUserInfo";
+import {
+  useCodeSubSelectOptions,
+  VISIBILITY_VALUE_MAP,
+  VECTOR_STATUS_VALUE_MAP,
+} from "@/lib/hooks/useComCode";
 
 /* ========================================
    필터 옵션 상수
    ======================================== */
 
-/** 파일 유형 필터 옵션 */
-const FILE_TYPE_OPTIONS = [
-  { value: "", label: "파일 유형" },
-  { value: "pdf", label: "PDF" },
-  { value: "doc", label: "DOC/DOCX" },
-  { value: "img", label: "이미지" },
-  { value: "etc", label: "기타" },
-];
-
-/** 날짜 필터 옵션 */
+/** 날짜 필터 옵션 (정적) */
 const DATE_OPTIONS = [
   { value: "", label: "날짜" },
   { value: "today", label: "오늘" },
   { value: "week", label: "최근 7일" },
   { value: "month", label: "최근 30일" },
   { value: "all", label: "전체" },
-];
-
-/** 공개 범위 필터 옵션 */
-const SCOPE_OPTIONS = [
-  { value: "", label: "공개 범위" },
-  { value: "public", label: "전체 공개" },
-  { value: "team", label: "팀 공개" },
-  { value: "private", label: "비공개" },
-];
-
-/** 벡터화 상태 필터 옵션 */
-const VECTOR_OPTIONS = [
-  { value: "", label: "벡터화 상태" },
-  { value: "complete", label: "완료" },
-  { value: "pending", label: "대기중" },
-  { value: "error", label: "오류" },
 ];
 
 /* ========================================
@@ -211,6 +194,15 @@ export default function FileManagementPage() {
 
   // 통계 조회
   const { data: statsData } = useCollectionStats();
+
+  // 로그인 사용자 정보 (기업회원 여부)
+  const { data: userInfo } = useUserInfo();
+  const isCorporateUser = userInfo?.isCorporateUser ?? false;
+
+  // 공통코드 기반 셀렉트 옵션
+  const { options: fileTypeOptions } = useCodeSubSelectOptions("SY03", "파일 유형");
+  const { options: scopeOptions } = useCodeSubSelectOptions("SY02", "공개 범위", VISIBILITY_VALUE_MAP);
+  const { options: vectorOptions } = useCodeSubSelectOptions("AP02", "벡터화 상태", VECTOR_STATUS_VALUE_MAP);
 
   // 폴더 트리 조회 (이동 모달용)
   const { data: folderTreeData = [] } = useFolderTree();
@@ -445,7 +437,7 @@ export default function FileManagementPage() {
 
   /** 파일/폴더 수정 저장 */
   const handleEditSave = useCallback(
-    (fileName: string, visibility: "private" | "team" | "public") => {
+    (fileName: string, visibility: "private" | "team" | "team-sub" | "public") => {
       if (!editingFile) return;
 
       if (editingFile.type === "folder") {
@@ -721,272 +713,273 @@ export default function FileManagementPage() {
 
   return (
     <PageTemplate title="파일 관리">
-      <CommonPageHeader title="파일 관리" />
+      <CommonPageHeader
+        title="파일 관리"
+        subtitle="업로드한 문서를 관리하고 벡터화 상태를 확인하세요."
+        rightButtons={
+          <UploadButtonWrapper ref={uploadButtonRef}>
+            <UploadButton
+              variant="solid"
+              color="primary"
+              size="sm"
+              leftIconSlot={<PlusIcon />}
+              onClick={handleUploadClick}
+            >
+              업로드
+            </UploadButton>
+            {showUploadMenu && (
+              <UploadMenu ref={uploadMenuRef}>
+                <MenuItem onClick={handleFileUpload}>
+                  <MenuItemIcon>
+                    <FileUploadIcon />
+                  </MenuItemIcon>
+                  <MenuItemLabel>파일 업로드</MenuItemLabel>
+                </MenuItem>
+                <MenuDivider />
+                <MenuItem onClick={handleCreateFolder}>
+                  <MenuItemIcon>
+                    <FolderCreateIcon />
+                  </MenuItemIcon>
+                  <MenuItemLabel>폴더 생성하기</MenuItemLabel>
+                </MenuItem>
+              </UploadMenu>
+            )}
+          </UploadButtonWrapper>
+        }
+      />
 
       {/* 메인 컨텐츠 */}
-      <MainContainer>
-        <Content>
-          {/* 컨텐츠 헤더 */}
-          <ContentHeader>
-            <HeaderTextGroup>
-              <MainTitle>내 파일</MainTitle>
-              <Description>
-                업로드한 문서를 관리하고 벡터화 상태를 확인하세요.
-              </Description>
-            </HeaderTextGroup>
 
-            {/* 업로드 버튼 및 메뉴 */}
-            <UploadButtonWrapper ref={uploadButtonRef}>
-              <UploadButton
-                variant="solid"
-                color="primary"
-                size="sm"
-                leftIconSlot={<PlusIcon />}
-                onClick={handleUploadClick}
-              >
-                업로드
-              </UploadButton>
-              {showUploadMenu && (
-                <UploadMenu ref={uploadMenuRef}>
-                  <MenuItem onClick={handleFileUpload}>
-                    <MenuItemIcon>
-                      <FileUploadIcon />
-                    </MenuItemIcon>
-                    <MenuItemLabel>파일 업로드</MenuItemLabel>
-                  </MenuItem>
-                  <MenuDivider />
-                  <MenuItem onClick={handleCreateFolder}>
-                    <MenuItemIcon>
-                      <FolderCreateIcon />
-                    </MenuItemIcon>
-                    <MenuItemLabel>폴더 생성하기</MenuItemLabel>
-                  </MenuItem>
-                </UploadMenu>
-              )}
-            </UploadButtonWrapper>
-          </ContentHeader>
+      <Content>
+        {/* 컨텐츠 헤더 */}
+        <ContentHeader>{/* 업로드 버튼 및 메뉴 */}</ContentHeader>
 
-          {/* 상태 카드 */}
-          <StatusCardGrid>
-            <StatusCard>
-              <CardIconWrap $color="cyan">
-                <DocumentIcon />
-              </CardIconWrap>
-              <CardTextGroup>
-                <CardNumber>{stats.totalFiles}</CardNumber>
-                <CardLabel>전체 파일</CardLabel>
-              </CardTextGroup>
-            </StatusCard>
+        {/* 상태 카드 */}
+        <StatusCardGrid>
+          <StatusCard>
+            <CardIconWrap $color="cyan">
+              <DocumentIcon />
+            </CardIconWrap>
+            <CardTextGroup>
+              <CardNumber>{stats.totalFiles}</CardNumber>
+              <CardLabel>전체 파일</CardLabel>
+            </CardTextGroup>
+          </StatusCard>
 
-            <StatusCard>
-              <CardIconWrap $color="gray">
-                <DocumentCheckIcon />
-              </CardIconWrap>
-              <CardTextGroup>
-                <CardNumber>{stats.myFiles}</CardNumber>
-                <CardLabel>내가 올린 파일</CardLabel>
-              </CardTextGroup>
-            </StatusCard>
+          <StatusCard>
+            <CardIconWrap $color="gray">
+              <DocumentCheckIcon />
+            </CardIconWrap>
+            <CardTextGroup>
+              <CardNumber>{stats.myFiles}</CardNumber>
+              <CardLabel>내가 올린 파일</CardLabel>
+            </CardTextGroup>
+          </StatusCard>
 
-            <StatusCard>
-              <CardIconWrap $color="orange">
-                <ClockIcon />
-              </CardIconWrap>
-              <CardTextGroup>
-                <CardNumber>{stats.pendingApproval}</CardNumber>
-                <CardLabel>승인 대기</CardLabel>
-              </CardTextGroup>
-            </StatusCard>
-          </StatusCardGrid>
+          {/* TODO: 승인 대기 기능 준비 중 — 임시 비활성화 */}
+          <StatusCard
+            style={{
+              opacity: 0.4,
+              filter: "grayscale(1)",
+              pointerEvents: "none",
+              cursor: "not-allowed",
+            }}
+          >
+            <CardIconWrap $color="orange">
+              <ClockIcon />
+            </CardIconWrap>
+            <CardTextGroup>
+              <CardNumber>{stats.pendingApproval}</CardNumber>
+              <CardLabel>승인 대기</CardLabel>
+            </CardTextGroup>
+          </StatusCard>
+        </StatusCardGrid>
 
-          {/* 테이블 컨테이너 */}
-          <TableContainer>
-            {/* 검색 바 */}
-            <SearchBar>
-              <SearchLeft>
-                <SearchInputWrapper>
-                  <IsInputSearch
-                    size="sm"
-                    placeholder="파일 검색..."
-                    suffixSlot={<SearchIcon />}
-                    clearable
-                    value={searchKeyword}
-                    onChange={(e) => setSearchKeyword(e.target.value)}
-                    onClear={() => setSearchKeyword("")}
-                    fullWidth
-                  />
-                </SearchInputWrapper>
-                <SelectWrapper>
-                  <IsSelect
-                    size="small"
-                    options={FILE_TYPE_OPTIONS}
-                    value={fileType}
-                    onChange={setFileType}
-                    fullWidth
-                  />
-                </SelectWrapper>
-                <SelectWrapper>
-                  <IsSelect
-                    size="small"
-                    options={DATE_OPTIONS}
-                    value={dateFilter}
-                    onChange={setDateFilter}
-                    fullWidth
-                  />
-                </SelectWrapper>
-                <SelectWrapper>
-                  <IsSelect
-                    size="small"
-                    options={SCOPE_OPTIONS}
-                    value={scopeFilter}
-                    onChange={setScopeFilter}
-                    fullWidth
-                  />
-                </SelectWrapper>
-                <SelectWrapper>
-                  <IsSelect
-                    size="small"
-                    options={VECTOR_OPTIONS}
-                    value={vectorFilter}
-                    onChange={setVectorFilter}
-                    fullWidth
-                  />
-                </SelectWrapper>
-              </SearchLeft>
-              <SearchRight>
-                <ViewToggle>
-                  <ViewButton
-                    $active={viewMode === "grid"}
-                    onClick={() => setViewMode("grid")}
-                    title="그리드 보기"
-                    $position="left"
-                  >
-                    <GridIcon />
-                  </ViewButton>
-                  <ViewButton
-                    $active={viewMode === "list"}
-                    onClick={() => setViewMode("list")}
-                    title="목록 보기"
-                    $position="right"
-                  >
-                    <ListIcon />
-                  </ViewButton>
-                </ViewToggle>
-              </SearchRight>
-            </SearchBar>
-
-            {/* 선택 액션 바 (리스트 뷰에서 항목 선택 시 표시) */}
-            {viewMode === "list" && selectedFiles.length > 0 && (
-              <SelectionActionBar>
-                <VisibilitySelectWrapper>
-                  <IsSelect
-                    size="small"
-                    options={[
-                      { value: "", label: "공개 범위 변경" },
-                      { value: "public", label: "전체 공개" },
-                      { value: "team", label: "팀 공개" },
-                      { value: "private", label: "나만 보기" },
-                    ]}
-                    value=""
-                    onChange={handleVisibilityChange}
-                    fullWidth
-                  />
-                </VisibilitySelectWrapper>
-                <ActionBarItem $hasBorder>
-                  <SelectionCount>
-                    <SelectionCountNumber>
-                      {selectedFiles.length}개
-                    </SelectionCountNumber>
-                    <SelectionCountText>선택됨</SelectionCountText>
-                  </SelectionCount>
-                </ActionBarItem>
-                <ActionBarItem $hasBorder>
-                  <ActionButton onClick={handleClearSelection}>
-                    선택해제
-                  </ActionButton>
-                </ActionBarItem>
-                <ActionBarItem $hasBorder>
-                  <ActionButton onClick={handleBulkMove}>
-                    <MoveIcon />
-                    이동
-                  </ActionButton>
-                </ActionBarItem>
-                <ActionBarItem>
-                  <ActionButton onClick={handleBulkDelete}>
-                    <TrashIcon />
-                    삭제
-                  </ActionButton>
-                </ActionBarItem>
-              </SelectionActionBar>
-            )}
-
-            {/* 파일 그리드 또는 드래그 앤 드롭 영역 */}
-            <TableContent>
-              {filteredFiles.length > 0 ? (
-                viewMode === "grid" ? (
-                  <FileGridView
-                    files={paginatedFiles}
-                    onFolderClick={handleFolderClick}
-                    onFileClick={(file) => console.log("파일 클릭:", file)}
-                    onMoreClick={(file, event) => {
-                      console.log("더보기 클릭:", file, event);
-                      handleFileEdit(file);
-                    }}
-                  />
-                ) : (
-                  <Grid
-                    ref={gridRef}
-                    rowData={paginatedFiles}
-                    columnDefs={columnDefs}
-                    context={gridContext}
-                    rowHeight={40}
-                    headerHeight={40}
-                    height="auto"
-                    domLayout="autoHeight"
-                    isRadius={false}
-                    selectionMode="multiRow"
-                    onSelectionChanged={handleSelectionChanged}
-                    onRowDoubleClicked={handleRowDoubleClicked}
-                  />
-                )
-              ) : files.length > 0 ? (
-                // 필터링 결과가 없을 때
-                <DragDropArea style={{ textAlign: "center", padding: "40px" }}>
-                  <p style={{ color: "#666", fontSize: "14px" }}>
-                    검색 결과가 없습니다.
-                  </p>
-                </DragDropArea>
-              ) : (
-                <DragDropArea>
-                  <IsFileDrop
-                    fullWidth
-                    fillHeight
-                    accept=".pdf"
-                    leadText="끌어다 놓기 또는 "
-                    actionText="선택하기"
-                    infoText="PDF 형식만 허용됩니다(최대 2MB)"
-                    dropIconSlot={<UploadIcon />}
-                    onFileChange={handleFileChange}
-                    onFileRemove={handleFileRemove}
-                  />
-                </DragDropArea>
-              )}
-            </TableContent>
-
-            {/* 페이지네이션 */}
-            {filteredFiles.length > 0 && (
-              <PaginationFooter>
-                <Pagination
-                  currentPage={currentPage}
-                  totalItems={filteredFiles.length}
-                  itemsPerPage={ITEMS_PER_PAGE}
-                  onPageChange={handlePageChange}
+        {/* 테이블 컨테이너 */}
+        <TableContainer>
+          {/* 검색 바 */}
+          <SearchBar>
+            <SearchLeft>
+              <SearchInputWrapper>
+                <IsInputSearch
+                  size="sm"
+                  placeholder="파일 검색..."
+                  suffixSlot={<SearchIcon />}
+                  clearable
+                  value={searchKeyword}
+                  onChange={(e) => setSearchKeyword(e.target.value)}
+                  onClear={() => setSearchKeyword("")}
+                  fullWidth
                 />
-              </PaginationFooter>
+              </SearchInputWrapper>
+              <SelectWrapper>
+                <IsSelect
+                  size="small"
+                  options={fileTypeOptions}
+                  value={fileType}
+                  onChange={setFileType}
+                  fullWidth
+                />
+              </SelectWrapper>
+              <SelectWrapper>
+                <IsSelect
+                  size="small"
+                  options={DATE_OPTIONS}
+                  value={dateFilter}
+                  onChange={setDateFilter}
+                  fullWidth
+                />
+              </SelectWrapper>
+              <SelectWrapper>
+                <IsSelect
+                  size="small"
+                  options={scopeOptions}
+                  value={scopeFilter}
+                  onChange={setScopeFilter}
+                  fullWidth
+                />
+              </SelectWrapper>
+              <SelectWrapper>
+                <IsSelect
+                  size="small"
+                  options={vectorOptions}
+                  value={vectorFilter}
+                  onChange={setVectorFilter}
+                  fullWidth
+                />
+              </SelectWrapper>
+            </SearchLeft>
+            <SearchRight>
+              <ViewToggle>
+                <ViewButton
+                  $active={viewMode === "grid"}
+                  onClick={() => setViewMode("grid")}
+                  title="그리드 보기"
+                  $position="left"
+                >
+                  <GridIcon />
+                </ViewButton>
+                <ViewButton
+                  $active={viewMode === "list"}
+                  onClick={() => setViewMode("list")}
+                  title="목록 보기"
+                  $position="right"
+                >
+                  <ListIcon />
+                </ViewButton>
+              </ViewToggle>
+            </SearchRight>
+          </SearchBar>
+
+          {/* 선택 액션 바 (리스트 뷰에서 항목 선택 시 표시) */}
+          {viewMode === "list" && selectedFiles.length > 0 && (
+            <SelectionActionBar>
+              <VisibilitySelectWrapper>
+                <IsSelect
+                  size="small"
+                  options={[
+                    { value: "", label: "공개 범위 변경" },
+                    { value: "public", label: "전체 공개" },
+                    { value: "team", label: "팀 공개" },
+                    { value: "private", label: "나만 보기" },
+                  ]}
+                  value=""
+                  onChange={handleVisibilityChange}
+                  fullWidth
+                />
+              </VisibilitySelectWrapper>
+              <ActionBarItem $hasBorder>
+                <SelectionCount>
+                  <SelectionCountNumber>
+                    {selectedFiles.length}개
+                  </SelectionCountNumber>
+                  <SelectionCountText>선택됨</SelectionCountText>
+                </SelectionCount>
+              </ActionBarItem>
+              <ActionBarItem $hasBorder>
+                <ActionButton onClick={handleClearSelection}>
+                  선택해제
+                </ActionButton>
+              </ActionBarItem>
+              <ActionBarItem $hasBorder>
+                <ActionButton onClick={handleBulkMove}>
+                  <MoveIcon />
+                  이동
+                </ActionButton>
+              </ActionBarItem>
+              <ActionBarItem>
+                <ActionButton onClick={handleBulkDelete}>
+                  <TrashIcon />
+                  삭제
+                </ActionButton>
+              </ActionBarItem>
+            </SelectionActionBar>
+          )}
+
+          {/* 파일 그리드 또는 드래그 앤 드롭 영역 */}
+          <TableContent>
+            {filteredFiles.length > 0 ? (
+              viewMode === "grid" ? (
+                <FileGridView
+                  files={paginatedFiles}
+                  onFolderClick={handleFolderClick}
+                  onFileClick={(file) => console.log("파일 클릭:", file)}
+                  onMoreClick={(file, event) => {
+                    console.log("더보기 클릭:", file, event);
+                    handleFileEdit(file);
+                  }}
+                />
+              ) : (
+                <Grid
+                  ref={gridRef}
+                  rowData={paginatedFiles}
+                  columnDefs={columnDefs}
+                  context={gridContext}
+                  rowHeight={40}
+                  headerHeight={40}
+                  height="auto"
+                  domLayout="autoHeight"
+                  isRadius={false}
+                  selectionMode="multiRow"
+                  onSelectionChanged={handleSelectionChanged}
+                  onRowDoubleClicked={handleRowDoubleClicked}
+                />
+              )
+            ) : files.length > 0 ? (
+              // 필터링 결과가 없을 때
+              <EmptyStateArea>
+                <EmptyStateText>검색 결과가 없습니다.</EmptyStateText>
+              </EmptyStateArea>
+            ) : (
+              <DragDropArea>
+                <IsFileDrop
+                  fullWidth
+                  fillHeight
+                  accept=".pdf"
+                  leadText="끌어다 놓기 또는 "
+                  actionText="선택하기"
+                  infoText="PDF 형식만 허용됩니다(최대 2MB)"
+                  dropIconSlot={<UploadIcon />}
+                  onFileChange={handleFileChange}
+                  onFileRemove={handleFileRemove}
+                />
+              </DragDropArea>
             )}
-          </TableContainer>
-        </Content>
-      </MainContainer>
+          </TableContent>
+
+          {/* 페이지네이션 */}
+          {filteredFiles.length > 0 && (
+            <PaginationFooter>
+              <Pagination
+                currentPage={currentPage}
+                totalItems={filteredFiles.length}
+                itemsPerPage={ITEMS_PER_PAGE}
+                onPageChange={handlePageChange}
+              />
+            </PaginationFooter>
+          )}
+        </TableContainer>
+      </Content>
 
       {/* 모달 컴포넌트들 */}
       <UploadModal
@@ -995,6 +988,7 @@ export default function FileManagementPage() {
         onUpload={handleUploadSubmit}
         type={uploadModalType}
         fldCd={currentFolderCode}
+        isCorporateUser={isCorporateUser}
       />
 
       <CreateFolderModal
@@ -1008,6 +1002,7 @@ export default function FileManagementPage() {
         onClose={handleEditModalClose}
         onSave={handleEditSave}
         onCancelApproval={handleCancelApproval}
+        isCorporateUser={isCorporateUser}
         file={
           editingFile
             ? {

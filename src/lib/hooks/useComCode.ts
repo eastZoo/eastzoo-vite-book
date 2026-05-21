@@ -4,6 +4,7 @@
  * 메인 코드 / 서브 코드 조회, 저장 API 훅
  */
 
+import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/axios";
 import { useToast } from "@/components/containers/Toast";
@@ -189,6 +190,69 @@ export function useDeleteCodeMain() {
       showToast({ message: "삭제에 실패했습니다.", type: "error" });
     },
   });
+}
+
+/** 셀렉트박스 옵션 타입 */
+export interface SelectOption {
+  value: string;
+  label: string;
+}
+
+/** sub_cd → 필터 값 매핑 (공개 범위 SY02) */
+export const VISIBILITY_VALUE_MAP: Record<string, string> = {
+  SY02000001: "public",
+  SY02000002: "team",
+  SY02000003: "team-sub",
+  SY02000004: "private",
+};
+
+/** sub_cd → 필터 값 매핑 (벡터화 상태 AP02) */
+export const VECTOR_STATUS_VALUE_MAP: Record<string, string> = {
+  AP02000001: "complete",
+  AP02000002: "pending",
+  AP02000003: "error",
+};
+
+/**
+ * 공통코드를 셀렉트박스 옵션으로 변환하는 훅
+ * @param mainCd 메인 코드 (예: 'SY02', 'SY03', 'AP02')
+ * @param placeholder 플레이스홀더 라벨 (예: '파일 유형', '공개 범위')
+ * @param valueMapping sub_cd → 실제 필터 값으로 변환하는 매핑 (선택적)
+ * @returns 셀렉트박스 옵션 배열
+ */
+export function useCodeSubSelectOptions(
+  mainCd: string,
+  placeholder?: string,
+  valueMapping?: Record<string, string>
+): { options: SelectOption[]; isLoading: boolean } {
+  const { data: codeList = [], isLoading } = useCodeSubList(mainCd);
+
+  const options: SelectOption[] = useMemo(() => {
+    // 플레이스홀더 옵션 (value가 빈 문자열)
+    const placeholderOption: SelectOption[] = placeholder
+      ? [{ value: "", label: placeholder }]
+      : [];
+
+    // API 데이터를 셀렉트 옵션 형식으로 변환
+    const codeOptions: SelectOption[] = codeList
+      .filter((item) => item.use_yn === "Y") // 사용 여부가 'Y'인 것만
+      .sort((a, b) => a.sort - b.sort) // sort 순서대로 정렬
+      .map((item) => {
+        // valueMapping이 있으면 sub_cd를 매핑된 값으로 변환
+        let value = item.code || item.sub_cd;
+        if (valueMapping && valueMapping[item.sub_cd]) {
+          value = valueMapping[item.sub_cd];
+        }
+        return {
+          value,
+          label: item.sub_nm,
+        };
+      });
+
+    return [...placeholderOption, ...codeOptions];
+  }, [codeList, placeholder, valueMapping]);
+
+  return { options, isLoading };
 }
 
 /**

@@ -19,7 +19,7 @@ export interface FileItem {
   name: string;
   type: "file" | "folder";
   modifiedDate: string;
-  visibility: "private" | "team" | "public" | "pending";
+  visibility: "private" | "team" | "team-sub" | "public" | "pending";
   /** 전체 공개 승인 상태 */
   approvalStatus?: "none" | "pending" | "approved";
   size: string;
@@ -102,17 +102,22 @@ const VisibilityBadgeRenderer = (
     { label: string; bg: string; color: string }
   > = {
     private: {
-      label: "나만 보기",
+      label: "비공개",
       bg: "rgba(112, 115, 124, 0.12)",
       color: "rgba(55, 56, 60, 0.61)",
     },
     team: {
-      label: "팀 공개",
+      label: "부서공개",
       bg: "rgba(0, 189, 222, 0.12)",
       color: "#00BDDE",
     },
+    "team-sub": {
+      label: "부서+하위부서",
+      bg: "rgba(0, 152, 222, 0.12)",
+      color: "#0098DE",
+    },
     public: {
-      label: "전체공개",
+      label: "공개",
       bg: "rgba(0, 191, 64, 0.12)",
       color: "#00BF40",
     },

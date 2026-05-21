@@ -4,8 +4,14 @@ import { IsInputSearch } from "insystem-atoms";
 import { Modal } from "../Modal";
 import { Alert } from "../Alert";
 
-/** 공개 설정 타입 */
-type VisibilityType = "private" | "team" | "public";
+/**
+ * 공개 설정 타입
+ * - private  : 비공개      (SY02000004)
+ * - team     : 부서공개    (SY02000002) — 기업회원 전용
+ * - team-sub : 부서+하위부서 공개 (SY02000003) — 기업회원 전용
+ * - public   : 공개        (SY02000001)
+ */
+export type VisibilityType = "private" | "team" | "team-sub" | "public";
 
 /** 승인 상태 타입 */
 type ApprovalStatus = "none" | "pending" | "approved";
@@ -26,6 +32,12 @@ export interface EditFileModalProps {
     visibility: VisibilityType;
     approvalStatus?: ApprovalStatus;
   } | null;
+  /**
+   * 기업회원 여부 (isCorporateUser)
+   * false(일반회원)이면 '공개'·'비공개'만 표시
+   * true(기업회원)이면 4단계 모두 표시
+   */
+  isCorporateUser?: boolean;
 }
 
 /** ============================= Icons ============================= */
@@ -79,6 +91,7 @@ export const EditFileModal = ({
   onSave,
   onCancelApproval,
   file,
+  isCorporateUser = false,
 }: EditFileModalProps) => {
   /** ============================= state 영역 ============================= */
   const [fileName, setFileName] = useState("");
@@ -169,8 +182,8 @@ export const EditFileModal = ({
     onClose();
   };
 
-  /** 공개 설정 옵션 */
-  const visibilityOptions: {
+  /** 전체 공개 설정 옵션 (4단계) */
+  const allVisibilityOptions: {
     value: VisibilityType;
     title: string;
     description: string;
@@ -179,17 +192,22 @@ export const EditFileModal = ({
   }[] = [
     {
       value: "private",
-      title: "나만보기",
+      title: "비공개",
       description: "내 AI 채팅에서만 답변 출처로 사용됩니다.",
     },
     {
       value: "team",
-      title: "팀 공유",
-      description: "팀원의 AI 채팅에서도 답변 출처로 사용됩니다.",
+      title: "부서공개",
+      description: "소속 부서원의 AI 채팅에서 답변 출처로 사용됩니다.",
+    },
+    {
+      value: "team-sub",
+      title: "부서,하위부서 공개",
+      description: "소속 부서 및 하위 부서원의 AI 채팅에서 답변 출처로 사용됩니다.",
     },
     {
       value: "public",
-      title: "전체 공개",
+      title: "공개",
       description: "사내 모든 구성원의 AI 채팅에서 답변 출처로 사용됩니다.",
       badge:
         approvalStatus === "pending"
@@ -205,6 +223,16 @@ export const EditFileModal = ({
             : "default",
     },
   ];
+
+  /**
+   * 일반회원은 '비공개'·'공개'만 표시
+   * 기업회원은 4단계 모두 표시
+   */
+  const visibilityOptions = isCorporateUser
+    ? allVisibilityOptions
+    : allVisibilityOptions.filter(
+        (opt) => opt.value === "private" || opt.value === "public",
+      );
 
   /** 전체 공개 옵션의 상태별 스타일 결정 */
   const getPublicOptionState = () => {

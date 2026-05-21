@@ -48,6 +48,12 @@ import {
   useUpdateFile,
   type FileListItem as ApiFileListItem,
 } from "@/lib/hooks/useCollection";
+import { useUserInfo } from "@/lib/hooks/useUserInfo";
+import {
+  useCodeSubSelectOptions,
+  VISIBILITY_VALUE_MAP,
+  VECTOR_STATUS_VALUE_MAP,
+} from "@/lib/hooks/useComCode";
 import { PageTemplate } from "@/components/template/PageTemplate";
 import { PageHeader as CommonPageHeader } from "@/components/atoms/PageHeader";
 import {
@@ -79,6 +85,8 @@ import {
   ViewToggle,
   ViewButton,
   DragDropArea,
+  EmptyStateArea,
+  EmptyStateText,
   SelectionActionBar,
   ActionBarItem,
   SelectionCount,
@@ -96,38 +104,13 @@ import {
    필터 옵션 상수
    ======================================== */
 
-/** 파일 유형 필터 옵션 */
-const FILE_TYPE_OPTIONS = [
-  { value: "", label: "파일 유형" },
-  { value: "pdf", label: "PDF" },
-  { value: "doc", label: "DOC/DOCX" },
-  { value: "img", label: "이미지" },
-  { value: "etc", label: "기타" },
-];
-
-/** 날짜 필터 옵션 */
+/** 날짜 필터 옵션 (정적) */
 const DATE_OPTIONS = [
   { value: "", label: "날짜" },
   { value: "today", label: "오늘" },
   { value: "week", label: "최근 7일" },
   { value: "month", label: "최근 30일" },
   { value: "all", label: "전체" },
-];
-
-/** 공개 범위 필터 옵션 */
-const SCOPE_OPTIONS = [
-  { value: "", label: "공개 범위" },
-  { value: "public", label: "전체 공개" },
-  { value: "team", label: "팀 공개" },
-  { value: "private", label: "비공개" },
-];
-
-/** 벡터화 상태 필터 옵션 */
-const VECTOR_OPTIONS = [
-  { value: "", label: "벡터화 상태" },
-  { value: "complete", label: "완료" },
-  { value: "pending", label: "대기중" },
-  { value: "error", label: "오류" },
 ];
 
 /* ========================================
@@ -217,6 +200,15 @@ export default function FolderDetailPage() {
 
   // 폴더 트리 조회 (이동 모달, 브레드크럼용)
   const { data: folderTreeData = [] } = useFolderTree();
+
+  // 로그인 사용자 정보 (기업회원 여부)
+  const { data: userInfo } = useUserInfo();
+  const isCorporateUser = userInfo?.isCorporateUser ?? false;
+
+  // 공통코드 기반 셀렉트 옵션
+  const { options: fileTypeOptions } = useCodeSubSelectOptions("SY03", "파일 유형");
+  const { options: scopeOptions } = useCodeSubSelectOptions("SY02", "공개 범위", VISIBILITY_VALUE_MAP);
+  const { options: vectorOptions } = useCodeSubSelectOptions("AP02", "벡터화 상태", VECTOR_STATUS_VALUE_MAP);
 
   // 폴더 생성
   const { mutate: createFolderMutation } = useCreateFolder();
@@ -482,7 +474,10 @@ export default function FolderDetailPage() {
    * @param visibility 공개 범위
    */
   const handleEditSave = useCallback(
-    (fileName: string, visibility: "private" | "team" | "public") => {
+    (
+      fileName: string,
+      visibility: "private" | "team" | "team-sub" | "public"
+    ) => {
       if (!editingFile) return;
 
       if (editingFile.type === "folder") {
@@ -793,8 +788,8 @@ export default function FolderDetailPage() {
      ======================================== */
 
   return (
-    <PageTemplate title="파일 관리">
-      <CommonPageHeader title="파일 관리" />
+    <PageTemplate>
+      {/* <CommonPageHeader title="파일 관리" /> */}
 
       {/* 메인 컨텐츠 */}
       <MainContainer>
@@ -878,7 +873,7 @@ export default function FolderDetailPage() {
                 <SelectWrapper>
                   <IsSelect
                     size="small"
-                    options={FILE_TYPE_OPTIONS}
+                    options={fileTypeOptions}
                     value={fileType}
                     onChange={setFileType}
                     fullWidth
@@ -898,7 +893,7 @@ export default function FolderDetailPage() {
                 <SelectWrapper>
                   <IsSelect
                     size="small"
-                    options={SCOPE_OPTIONS}
+                    options={scopeOptions}
                     value={scopeFilter}
                     onChange={setScopeFilter}
                     fullWidth
@@ -908,7 +903,7 @@ export default function FolderDetailPage() {
                 <SelectWrapper>
                   <IsSelect
                     size="small"
-                    options={VECTOR_OPTIONS}
+                    options={vectorOptions}
                     value={vectorFilter}
                     onChange={setVectorFilter}
                     fullWidth
@@ -1024,11 +1019,9 @@ export default function FolderDetailPage() {
                 )
               ) : files.length > 0 ? (
                 // 필터링 결과가 없을 때
-                <DragDropArea style={{ textAlign: "center", padding: "40px" }}>
-                  <p style={{ color: "#666", fontSize: "14px" }}>
-                    검색 결과가 없습니다.
-                  </p>
-                </DragDropArea>
+                <EmptyStateArea>
+                  <EmptyStateText>검색 결과가 없습니다.</EmptyStateText>
+                </EmptyStateArea>
               ) : (
                 <DragDropArea>
                   <IsFileDrop
@@ -1069,6 +1062,7 @@ export default function FolderDetailPage() {
         onUpload={handleUploadSubmit}
         type={uploadModalType}
         fldCd={folderId}
+        isCorporateUser={isCorporateUser}
       />
 
       {/* 폴더 생성 모달 */}
@@ -1087,6 +1081,7 @@ export default function FolderDetailPage() {
         }}
         onSave={handleEditSave}
         onCancelApproval={handleCancelApproval}
+        isCorporateUser={isCorporateUser}
         file={
           editingFile
             ? {

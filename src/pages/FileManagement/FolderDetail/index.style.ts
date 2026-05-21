@@ -346,6 +346,25 @@ export const DragDropArea = styled.div`
   min-height: 400px;
 `;
 
+/** 빈 상태 메시지 영역 */
+export const EmptyStateArea = styled.div`
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+`;
+
+/** 빈 상태 메시지 텍스트 */
+export const EmptyStateText = styled.p`
+  font-family: "Pretendard Variable", "Pretendard", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.429;
+  color: #666666;
+  margin: 0;
+`;
+
 /* ========================================
    선택 액션 바
    ======================================== */

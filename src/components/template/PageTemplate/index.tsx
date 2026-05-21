@@ -14,7 +14,7 @@ import styled from "styled-components";
 
 export interface PageTemplateProps {
   /** 페이지 타이틀 (브라우저 탭 & 헤더에 표시) */
-  title: string;
+  title?: string;
   /** 페이지 컨텐츠 */
   children: React.ReactNode;
   /** 헤더 오른쪽에 표시할 추가 요소 (예: 액션 버튼) */
@@ -75,7 +75,7 @@ export function PageTemplate({
 
       {/* 상단 네비게이션 헤더 */}
       <PageHeaderBar>
-        <PageTitle>{title}</PageTitle>
+        {title && <PageTitle>{title}</PageTitle>}
         {headerRight && <HeaderRightSection>{headerRight}</HeaderRightSection>}
       </PageHeaderBar>
 

@@ -226,6 +226,19 @@ export default function ComCodeManagementPage() {
   const subColumnDefs: ColDef<CodeSubItem>[] = useMemo(
     () => [
       {
+        headerName: "No.",
+        width: 60,
+        minWidth: 60,
+        valueGetter: (params) => {
+          if (params.node?.rowIndex != null) {
+            return params.node.rowIndex + 1;
+          }
+          return "";
+        },
+        sortable: false,
+        filter: false,
+      },
+      {
         field: "sub_cd",
         headerName: "하위코드",
         width: 110,
@@ -254,7 +267,7 @@ export default function ComCodeManagementPage() {
         headerName: "시스템 사용여부",
         width: 140,
         minWidth: 140,
-        editable: (params) => params.data?.sys_yn !== "Y",
+        editable: true,
         cellEditor: "agSelectCellEditor",
         cellEditorParams: { values: ["Y", "N"] },
         valueFormatter: (params) => (params.value === "Y" ? "사용" : "미사용"),
@@ -274,7 +287,7 @@ export default function ComCodeManagementPage() {
         headerName: "정렬",
         width: 70,
         minWidth: 70,
-        editable: (params) => params.data?.sys_yn !== "Y",
+        editable: true,
         cellEditor: "agNumberCellEditor",
       },
       {
@@ -282,14 +295,14 @@ export default function ComCodeManagementPage() {
         headerName: "비고1",
         width: 130,
         minWidth: 130,
-        editable: (params) => params.data?.sys_yn !== "Y",
+        editable: true,
       },
       {
         field: "mng_cd2",
         headerName: "비고2",
         width: 130,
         minWidth: 130,
-        editable: (params) => params.data?.sys_yn !== "Y",
+        editable: true,
       },
       {
         field: "code",
@@ -367,10 +380,67 @@ export default function ComCodeManagementPage() {
     []
   );
 
+  // 하위코드 sys_yn 변경 확인 대기 상태
+  const [pendingSysYnChange, setPendingSysYnChange] = useState<{
+    item: CodeSubItem;
+    oldValue: string;
+  } | null>(null);
+
   // 하위코드 셀 값 변경
   const handleSubCellChanged = useCallback(
     (event: CellValueChangedEvent<CodeSubItem>) => {
       if (!event.data) return;
+
+      // sys_yn이 N에서 Y로 변경되는 경우 경고 표시
+      if (
+        event.colDef.field === "sys_yn" &&
+        event.oldValue === "N" &&
+        event.newValue === "Y"
+      ) {
+        // 먼저 값을 원래대로 되돌림 (확인 후 다시 변경)
+        const revertedItem = { ...event.data, sys_yn: "N" };
+        setSubItems((prev) =>
+          prev.map((item) =>
+            item.main_cd === event.data!.main_cd &&
+            item.sub_cd === event.data!.sub_cd
+              ? revertedItem
+              : item
+          )
+        );
+
+        // 확인 대기 상태 저장
+        setPendingSysYnChange({
+          item: event.data,
+          oldValue: event.oldValue,
+        });
+
+        // 경고 알림 표시
+        setAlertState({
+          isOpen: true,
+          type: "sysYnWarning",
+          message:
+            "시스템 사용여부를 '사용'으로 설정하면 해당 코드는 수정/삭제가 불가능합니다. 계속하시겠습니까?",
+          onConfirm: () => {
+            // 확인 시 sys_yn을 Y로 변경
+            const confirmedItem = {
+              ...event.data!,
+              sys_yn: "Y",
+              _isModified: !event.data!._isNew,
+            };
+            setSubItems((prev) =>
+              prev.map((item) =>
+                item.main_cd === event.data!.main_cd &&
+                item.sub_cd === event.data!.sub_cd
+                  ? confirmedItem
+                  : item
+              )
+            );
+            setPendingSysYnChange(null);
+            setAlertState((prev) => ({ ...prev, isOpen: false }));
+          },
+        });
+        return;
+      }
 
       const updatedItem = { ...event.data, _isModified: !event.data._isNew };
 
@@ -720,6 +790,8 @@ export default function ComCodeManagementPage() {
   /** ============================= 알림창 닫기 ============================= */
   const handleAlertClose = useCallback(() => {
     setAlertState((prev) => ({ ...prev, isOpen: false }));
+    // 하위코드 sys_yn 변경 확인 대기 상태 초기화
+    setPendingSysYnChange(null);
   }, []);
 
   const handleAlertConfirm = useCallback(() => {
@@ -877,7 +949,7 @@ export default function ComCodeManagementPage() {
                           onChange={(e) =>
                             handleFormFieldChange("main_nm", e.target.value)
                           }
-                          disabled={!isFormEditable}
+                          disabled={!isFormEditable || isSystemCode}
                           fullWidth
                         />
                       </FormField>

@@ -85,6 +85,12 @@ export interface UserInfo {
   userRole: string | null;
   /** 부서명 (bs_dept.dept_nm) */
   userTeam: string | null;
+  /**
+   * 기업회원 여부
+   * sya_user.co_cd / bplc_cd / emp_no 가 모두 존재하면 true (기업회원)
+   * 일반회원은 공개 설정에서 '공개(SY02000001)'와 '비공개(SY02000004)'만 사용 가능
+   */
+  isCorporateUser: boolean;
 }
 
 // ────────────────────────────────────────────────────────────

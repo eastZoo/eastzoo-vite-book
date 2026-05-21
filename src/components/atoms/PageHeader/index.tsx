@@ -182,7 +182,7 @@ const Container = styled.div`
 const TitleContainer = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 3px;
   min-width: 0;
 `;
 
@@ -198,15 +198,15 @@ const Title = styled.h2`
   white-space: nowrap;
 `;
 
-/** 서브타이틀 */
+/** 서브타이틀 — Description 스타일과 동일 */
 const Subtitle = styled.p`
   margin: 0;
   font-family: "Pretendard Variable", "Pretendard", sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.385;
-  letter-spacing: 0.25px;
-  color: rgba(55, 56, 60, 0.61);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.429;
+  letter-spacing: 0.203px;
+  color: #6b7a9f;
 `;
 
 /** 버튼 그룹 - Figma ButtonGroup 기준: gap 4px */
