@@ -47,15 +47,28 @@ export const PageContent = styled.div`
   }
 `;
 
+export const PageHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 4px;
+`;
+
 export const PageTitBox = styled.h3`
   display: flex;
   height: 28px;
-  padding: 0 4px;
   color: ${(props) => props.theme.colors.black80};
   font-size: 1.9rem;
   font-weight: 600;
   align-items: center;
   gap: 4px;
+`;
+
+export const PageHeaderAction = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
 `;
 
 export const PageContentBox = styled.div<PageContentStyleProps>`

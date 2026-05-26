@@ -69,42 +69,17 @@ export const ROUTE_CONFIGS: RouteConfig[] = [
 
   // ── 앱 (인증 필요) ──────────────────────────────────────────
 
-    // {
+  // {
   //   path: "/find-account",
   //   page: "auth/Account/FindAccount/FindAccountPage",
   //   title: "계정 찾기",
   //   protected: false,
   // },
 
-
   {
     path: "/",
     name: "Home",
     title: "홈",
-    protected: true,
-  },
-  {
-    path: "/sample-page-2",
-    name: "SamplePage2",
-    title: "샘플 페이지2",
-    protected: true,
-  },
-  {
-    path: "/sample-page-3",
-    name: "SamplePage3",
-    title: "샘플 페이지3",
-    protected: true,
-  },
-  {
-    path : "/sample-page-3-1",
-    page: "SamplePage3/SamplePage3Sub1",
-    title: "샘플 페이지3-1",
-    protected: true,
-  },
-  {
-     path : "/sample-page-3-2",
-    page: "SamplePage3/SamplePage3Sub2",
-    title: "샘플 페이지3-2",
     protected: true,
   },
 
@@ -131,7 +106,7 @@ export const ROUTE_CONFIGS: RouteConfig[] = [
   // ── 시스템 ──────────────────────────────────────────────────
   {
     path: "/404",
-    name: "NotFound",
+    name: "404",
     title: "페이지 없음",
     protected: false,
   },

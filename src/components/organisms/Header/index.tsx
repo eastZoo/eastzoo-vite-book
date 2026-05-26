@@ -2,9 +2,7 @@ import * as S from "./Header.style";
 import { useRef, useState } from "react";
 import { HeaderPopup } from "../HeaderPopup";
 
-import { useAtomValue } from "jotai";
-import { userState } from "@/store/loginUser";
-import { useLogout } from "@/hooks/useAuth";
+import { useLogout, useGetMe } from "@/hooks/useAuth";
 
 // 유저 아이콘 SVG
 const UserIcon = () => (
@@ -27,9 +25,9 @@ interface HeaderProps {
 
 export const Header = ({ asideOpen, asideToggle, innerWidth }: HeaderProps) => {
   const logoutMutation = useLogout();
+  const { data: meData } = useGetMe();
   const popupRef = useRef<HTMLDivElement>(null);
   const [popupShow, setPopupShow] = useState(false);
-  const userInfo = useAtomValue(userState);
 
   const popupOutsideClick = (e: any) => {
     if (popupRef.current === e.target) {
@@ -37,9 +35,9 @@ export const Header = ({ asideOpen, asideToggle, innerWidth }: HeaderProps) => {
     }
   };
 
-  // userInfo에서 사용자 정보 추출 (없으면 기본값)
-  const userRole = "관리자";
-  const userId = userInfo?.userId ?? "20241234";
+  // API에서 사용자 정보 추출 (없으면 기본값)
+  const userName = meData?.name ?? meData?.email ?? "-";
+  const userRole = meData?.roleDescription ?? meData?.role ?? "-";
 
   return (
     <>
@@ -49,7 +47,7 @@ export const Header = ({ asideOpen, asideToggle, innerWidth }: HeaderProps) => {
           <S.UserInfoText>
             <S.UserRole>{userRole}</S.UserRole>
             <S.UserDivider />
-            <S.UserId>{userId}</S.UserId>
+            <S.UserId>{userName}</S.UserId>
           </S.UserInfoText>
           <S.UserIcon onClick={() => setPopupShow(!popupShow)}>
             <UserIcon />

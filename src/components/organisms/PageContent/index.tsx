@@ -5,6 +5,7 @@ interface PageContentProps {
   depth01Title: string;
   depth02Title?: string;
   depth03Title?: string;
+  headerAction?: React.ReactNode;
   searchBox?: React.ReactElement;
   children: React.ReactElement;
   $height?: string;
@@ -15,6 +16,7 @@ export const PageContent = ({
   depth01Title,
   depth02Title,
   depth03Title,
+  headerAction,
   searchBox,
   children,
   $height,
@@ -22,21 +24,26 @@ export const PageContent = ({
 }: PageContentProps) => {
   return (
     <S.PageContent>
-      <S.PageTitBox>
-        {depth01Title}
-        {depth02Title && (
-          <>
-            <IconArrow />
-            {depth02Title}
-          </>
+      <S.PageHeader>
+        <S.PageTitBox>
+          {depth01Title}
+          {depth02Title && (
+            <>
+              <IconArrow />
+              {depth02Title}
+            </>
+          )}
+          {depth03Title && (
+            <>
+              <IconArrow />
+              {depth03Title}
+            </>
+          )}
+        </S.PageTitBox>
+        {headerAction && (
+          <S.PageHeaderAction>{headerAction}</S.PageHeaderAction>
         )}
-        {depth03Title && (
-          <>
-            <IconArrow />
-            {depth03Title}
-          </>
-        )}
-      </S.PageTitBox>
+      </S.PageHeader>
       {searchBox && searchBox}
       <S.PageContentBox
         $shipInfoSet={searchBox ? true : false}

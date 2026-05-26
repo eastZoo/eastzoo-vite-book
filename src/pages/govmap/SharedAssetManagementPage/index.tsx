@@ -231,23 +231,24 @@ export default function SharedAssetManagementPage() {
       {
         headerName: "",
         field: "checkbox",
-        width: 55,
+        minWidth: 50,
+        maxWidth: 50,
         checkboxSelection: true,
         headerCheckboxSelection: true,
       },
-      { headerName: "No.", field: "rowIndex", width: 53 },
-      { headerName: "재산구분", field: "propertyUseTypeCode", width: 83 },
+      { headerName: "No.", field: "rowIndex", minWidth: 70, maxWidth: 70 },
+      { headerName: "재산구분", field: "propertyUseTypeCode", minWidth: 120 },
       {
         headerName: "분류처리여부",
         field: "appliedYn",
-        width: 111,
+        minWidth: 130,
         valueFormatter: (params) => (params.value === "Y" ? "O" : "X"),
       },
-      { headerName: "분류결과", field: "administrativePropertyTypeCode", width: 121 },
-      { headerName: "면적(㎡)", field: "area", width: 92 },
-      { headerName: "공시지가", field: "propertyValue", width: 134 },
-      { headerName: "자산명", field: "assetName", width: 197 },
-      { headerName: "법정동 코드", field: "legalDongCode", width: 332 },
+      { headerName: "분류결과", field: "administrativePropertyTypeCode", minWidth: 140 },
+      { headerName: "면적(㎡)", field: "area", minWidth: 120 },
+      { headerName: "공시지가", field: "propertyValue", minWidth: 150 },
+      { headerName: "자산명", field: "assetName", minWidth: 300, flex: 1 },
+      { headerName: "법정동 코드", field: "legalDongCode", minWidth: 400, flex: 1 },
     ],
     []
   );
@@ -264,19 +265,18 @@ export default function SharedAssetManagementPage() {
   /** ============================= useEffect 영역 ============================= */
 
   return (
-    <PageContent depth01Title="공유재산 정보관리" $height="100%">
-      <S.PageWrapper>
-        {/* 숨겨진 파일 입력 */}
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".xlsx,.xls"
-          style={{ display: "none" }}
-          onChange={handleFileChange}
-        />
-
-        {/* 헤더 액션 */}
-        <S.HeaderButtons>
+    <PageContent
+      depth01Title="공유재산 정보관리"
+      $height="100%"
+      headerAction={
+        <>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".xlsx,.xls"
+            style={{ display: "none" }}
+            onChange={handleFileChange}
+          />
           <S.PrimaryButton
             type="button"
             onClick={handleDataUpload}
@@ -285,8 +285,10 @@ export default function SharedAssetManagementPage() {
             <span>{uploadMutation.isPending ? "업로드 중..." : "Data Upload"}</span>
             <IconUpload />
           </S.PrimaryButton>
-        </S.HeaderButtons>
-
+        </>
+      }
+    >
+      <S.PageWrapper>
         {/* 재산 검색 섹션 */}
       <S.Section>
         <S.SectionTitle>재산 검색</S.SectionTitle>
